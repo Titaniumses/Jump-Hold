@@ -10,11 +10,24 @@ Switch between jump keys without dropping a hold in Geometry Dash. The first key
 
 ## Try it on a wave
 
-With normal gravity, hold one jump key to climb. Press a second jump key, then let go of the first. The wave keeps climbing until you release the last key. Either key can start the hold. You can also use three or more jump keys.
+Both recordings use the same sequence of rapid, overlapping presses on two keys bound to jump.
 
-![Wave climbing through a series of short dips before descending](docs/wave.png)
+1. Hold the first key to make the wave climb under normal gravity.
+2. Press the second key while the first is still down.
+3. Release the first key while keeping the second held.
+4. Press the first key again before releasing the second. Keep alternating, always pressing the next key before letting go of the current one.
 
-If all your jump keys come up, even briefly, the wave starts descending. A rapid trigger set to **0.1 mm** can make that gap easy to miss. Jump Hold adds no delay or grace period. You can still make a separate click by releasing all jump keys before pressing again.
+| Jump Hold enabled | Jump Hold disabled |
+| :---: | :---: |
+| <img src="docs/jump-hold-enabled.gif" width="400" alt="With Jump Hold enabled, the wave stays up through alternating presses while the CPS counter updates."> | <img src="docs/jump-hold-disabled.gif" width="400" alt="With Jump Hold disabled, the wave dips during alternating presses even as the CPS counter updates."> |
+
+With Jump Hold enabled, the wave keeps climbing through the handoff and Mega Hack's CPS indicator stays green while at least one jump key is held. The next physical press still counts. With Jump Hold disabled, releasing one key can interrupt the climb while the other key is still down. Those interruptions show up as dips in the trail.
+
+On a magnetic keyboard with Rapid Trigger set as low as **0.1 mm**, small movements can register a press or release, so the order of the two inputs matters. If all your jump keys come up, even briefly, the hold ends. Jump Hold adds no delay or grace period. Releasing all jump keys before pressing again still gives you a separate click.
+
+## How this relates to Custom Keybinds
+
+Older versions of Custom Keybinds let a second jump key register its own press while the first was still held. Jump Hold brings that overlapping-press behavior to Geometry Dash 2.2091 and keeps the jump held until the last key is released. It uses the jump bindings you have already set in Geometry Dash. [Custom Keybinds discussion](https://github.com/geode-sdk/CustomKeybinds/issues/154)
 
 ## Install and configure
 
