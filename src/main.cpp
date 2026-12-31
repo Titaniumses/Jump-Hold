@@ -7,7 +7,6 @@
 #include <Geode/cocos/text_input_node/CCIMEDispatcher.h>
 #include <Geode/utils/Keyboard.hpp>
 
-#include <algorithm>
 #include <optional>
 
 namespace {
@@ -32,9 +31,9 @@ bool inGameplay(PlayLayer const* layer) {
         && !CCIMEDispatcher::sharedDispatcher()->hasDelegate();
 }
 
-bool isJumpBinding(KeyboardInputData const& input) {
+std::optional<GJActionID> jumpBinding(KeyboardInputData const& input) {
     auto* manager = GJKeybindManager::sharedState();
-    if (!manager) return false;
+    if (!manager) return std::nullopt;
 
     // Ask the same manager as CCKeyboardDispatcher, including level overrides.
     const auto mods = static_cast<int>(input.modifiers);
@@ -44,10 +43,13 @@ bool isJumpBinding(KeyboardInputData const& input) {
         (mods & KeyboardModifier::Alt) != 0,
         (mods & KeyboardModifier::Shift) != 0
     );
-    return std::ranges::any_of(actions, [](int id) {
-        return id == static_cast<int>(GJActionID::Player1Jump)
-            || id == static_cast<int>(GJActionID::Player2Jump);
-    });
+    // Keep compound bindings on GD's normal input path.
+    if (actions.size() != 1) return std::nullopt;
+    const auto action = static_cast<GJActionID>(actions.front());
+    if (action == GJActionID::Player1Jump || action == GJActionID::Player2Jump) {
+        return action;
+    }
+    return std::nullopt;
 }
 
 class JumpHold final {
@@ -57,37 +59,47 @@ public:
         if (m_layer && (!level || m_layer->lock().data() != level)) {
             m_router.cancel();
             m_layer.reset();
+            m_jumpAction.reset();
         }
 
         const auto key = static_cast<hold_jump::Key>(original);
         const auto edge = getEdge(input.action);
+        std::optional<GJActionID> binding;
         if (!m_router.tracks(key)) {
-            if (edge != Edge::Press || !inGameplay(level) || !isJumpBinding(input)) {
-                return ListenerResult::Propagate;
-            }
+            if (edge != Edge::Press || !inGameplay(level)) return ListenerResult::Propagate;
+            binding = jumpBinding(input);
+            if (!binding) return ListenerResult::Propagate;
         }
 
-        // A logical press must always receive its own release. If the toggle
-        // changes mid-hold, finish that hold before switching input paths.
+        // If disabled during an existing hold, finish that hold normally.
         const bool capture = m_router.active() || Mod::get()->getSettingValue<bool>("enabled");
-        const auto output = m_router.route(key, edge, capture);
+        const auto output = m_router.route(key, static_cast<hold_jump::Key>(input.key), edge, capture);
         if (!output) return ListenerResult::Stop;
 
+        if (output->additionalPress) {
+            // GD ignores a second native down while jump is already marked held.
+            // Queue this physical press at its original time, with no release.
+            level->queueButton(static_cast<int>(PlayerButton::Jump), true,
+                m_jumpAction == GJActionID::Player2Jump, input.timestamp);
+            return ListenerResult::Stop;
+        }
         if (m_router.active()) {
-            if (!m_layer) m_layer.emplace(level);
+            m_layer.emplace(level);
+            m_jumpAction = binding;
         } else {
             m_layer.reset();
+            m_jumpAction.reset();
         }
 
-        // Let GD update its normal key and UI jump state (including the held
-        // indication read by CPS overlays). Geode preserves the event timestamp.
-        input.key = static_cast<enumKeyCodes>(*output);
+        // Keep the native jump-held state for the first down and the last up.
+        input.key = static_cast<enumKeyCodes>(output->key);
         return ListenerResult::Propagate;
     }
 
 private:
     hold_jump::JumpRouter m_router;
     std::optional<WeakRef<PlayLayer>> m_layer;
+    std::optional<GJActionID> m_jumpAction;
 };
 
 } // namespace
@@ -99,5 +111,5 @@ $execute {
             return jumpHold.onKey(original, input);
         }
     );
-    geode::log::info("Jump Hold ready. Enabled: {}", geode::Mod::get()->getSettingValue<bool>("enabled"));
+    geode::log::info("Jump Hold 1.1.2 ready. Enabled: {}", geode::Mod::get()->getSettingValue<bool>("enabled"));
 }

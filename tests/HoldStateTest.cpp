@@ -25,7 +25,7 @@ void checkOverlap(Key first, Key second, Key firstRelease, Key lastRelease) {
     expect(state.handle(first, Edge::Press, true) == Action::PressJump, "First press starts jump");
     expect(state.handle(first, Edge::Repeat, true) == Action::Consume, "Repeat does not start another jump");
     expect(state.handle(first, Edge::Press, true) == Action::Consume, "Duplicate press does not start another jump");
-    expect(state.handle(second, Edge::Press, true) == Action::Consume, "Second press leaves the hold intact");
+    expect(state.handle(second, Edge::Press, true) == Action::ExtendJump, "A distinct down extends the hold and reaches the dispatcher");
     expect(state.handle(firstRelease, Edge::Release, true) == Action::Consume, "First release leaves the hold intact");
     expect(state.active(), "One held key still owns the jump");
     expect(state.handle(lastRelease, Edge::Release, true) == Action::ReleaseJump, "Last release ends the jump");
@@ -48,8 +48,8 @@ void checkPassThroughOwnership() {
 void checkThreeKeysAndSettingChange() {
     HoldState state;
     expect(state.handle(First, Edge::Press, true) == Action::PressJump, "First of three keys starts the hold");
-    expect(state.handle(Second, Edge::Press, true) == Action::Consume, "Second key joins the hold");
-    expect(state.handle(Third, Edge::Press, true) == Action::Consume, "Third key joins the hold");
+    expect(state.handle(Second, Edge::Press, true) == Action::ExtendJump, "Second key joins the hold");
+    expect(state.handle(Third, Edge::Press, true) == Action::ExtendJump, "Third key joins the hold");
     expect(state.tracks(Third), "The third key remains tracked after a bind change");
     expect(state.handle(Third, Edge::Repeat, false) == Action::Consume, "A removed key retains ownership until release");
     expect(state.handle(Second, Edge::Release, true) == Action::Consume, "Releasing the middle key preserves the hold");
@@ -62,8 +62,8 @@ void checkThreeKeysAndSettingChange() {
 void checkCancellation() {
     HoldState state;
     expect(state.handle(First, Edge::Press, true) == Action::PressJump, "Jump begins before cancellation");
-    expect(state.handle(Second, Edge::Press, true) == Action::Consume, "Second key is captured before cancellation");
-    expect(state.handle(Third, Edge::Press, true) == Action::Consume, "The third key is also captured");
+    expect(state.handle(Second, Edge::Press, true) == Action::ExtendJump, "Second key is captured before cancellation");
+    expect(state.handle(Third, Edge::Press, true) == Action::ExtendJump, "The third key is also captured");
     expect(state.cancel(), "Cancelling an active hold requires one release");
     expect(!state.cancel(), "Repeated cancellation requires no release");
     expect(state.handle(First, Edge::Repeat, false) == Action::Consume, "A cancelled key still owns its repeats");

@@ -1,15 +1,15 @@
 # Jump Hold
 
-Switch between jump keys without dropping a hold. The mod reads your keyboard bindings from <cy>GD Settings > Keys</c>.
+Switch between your jump keys without dropping a hold. Jump Hold uses the active keyboard bindings from <cy>GD Settings > Keys</c>.
 
 ## How it works
 
-Hold <cg>B</c>, press <cg>N</c>, then release <cg>B</c>. Your wave keeps climbing until you release <cg>N</c>. This works in either order with any keys bound to jump.
+Hold one jump key, press another, then let go of the first. Your wave keeps climbing under normal gravity until you release the last key. Either key can start the hold.
 
-A real gap between presses still sends a release. To make a separate click, let go of all jump keys first.
+If you release all jump keys before pressing again, the game sees a release and a new press. This still lets you make a separate click.
 
 ## Settings
 
-Use <cy>Enable Jump Hold</c> to switch back to normal controls without restarting. Changes apply to the next hold.
+Switch <cy>Enable Jump Hold</c> off and save to restore the usual input behavior without restarting. Any hold already underway finishes first.
 
-Keyboard only. Two-player levels use the original controls.
+Jump Hold handles keyboard input in single-player levels.

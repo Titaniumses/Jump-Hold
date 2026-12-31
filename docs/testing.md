@@ -1,18 +1,20 @@
-# Local testing notes
+# Test Jump Hold in Geometry Dash
 
-The Windows Geode package and the portable tests check different things. Start with a single-player level that has room to climb, such as a wide wave corridor. Use your own keyboard binds for Jump. Here A and B stand for any two of them.
+Use a single-player wave section with room to climb under normal gravity. Choose any two keyboard keys configured for jump in **Settings → Keys**.
 
-| Input | Expected with Jump Hold enabled |
-| --- | --- |
-| Hold A | One jump begins. The held-input indicator should light. |
-| Add B without lifting A | The same hold continues. No second jump is sent. |
-| Lift A while holding B | The wave keeps climbing under normal gravity. The held-input indicator should stay lit. |
-| Lift B | The hold ends and the indicator returns to its idle color. |
-| Start with B and repeat in reverse | The result should be symmetric. |
-| Release both before pressing again | The wave descends for the real gap. A new press starts a new jump. |
+If you use Mega Hack, enable its CPS display and let the previous clicks age out. Press the second key within roughly a quarter second of the first, so both presses fit inside the counter's window.
 
-Save **Enable Jump Hold** off in the mod settings, let go of all keys and repeat the sequence. Then enable it again. The next hold should use the saved setting without relaunching the game. Change a jump binding in GD to verify detection. Compare with Mega Hack and Click Between Frames enabled on your own setup.
+| Input | Wave | Mega Hack CPS check |
+| --- | --- | --- |
+| Hold the first key | Starts climbing | Shows one click and turns green |
+| Press the second key while still holding the first | Keeps climbing | Shows two clicks and stays green |
+| Release the first key while holding the second | Keeps climbing | Stays green |
+| Release the last key | Starts descending | Returns to the idle color |
 
-## Scope of verification
+Repeat in the opposite order. Then release all jump keys briefly before pressing again to confirm that a real gap still ends the hold.
 
-The C++ tests verify overlapping presses, repeat suppression, ownership during setting changes, cancellation and the final key code delivered to the game. They cannot see the color drawn by a separate overlay.
+Switch **Enable Jump Hold** off, save the setting and repeat with a fresh hold. Restore the switch and rebind one jump key in Geometry Dash to check that the mod picks up the new binding.
+
+## What the tests cover
+
+The automated tests verify overlapping presses, auto-repeat suppression, the original jump action, ownership across toggle changes, and a single release when the last key comes up. They cannot read the Mega Hack overlay. The CPS column is the expected result for a separate in-game check.

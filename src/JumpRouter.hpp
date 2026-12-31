@@ -6,21 +6,32 @@
 
 namespace hold_jump {
 
-// GD associates the pressed actions with the original key code, even when
-// the bindings or modifiers change during the hold.
+// Track physical keys separately from the key sent to the native dispatcher.
+// Distinguish an additional physical down from a native press or release.
 class JumpRouter final {
 public:
-    [[nodiscard]] std::optional<Key> route(Key physical, Edge edge, bool enabled) {
+    struct RoutedInput {
+        Key key;
+        bool additionalPress = false;
+
+        bool operator==(Key expected) const noexcept {
+            return key == expected && !additionalPress;
+        }
+    };
+
+    [[nodiscard]] std::optional<RoutedInput> route(Key physical, Key nativeKey, Edge edge, bool enabled) {
         switch (state_.handle(physical, edge, enabled)) {
             case Action::PassThrough:
-                return physical;
+                return RoutedInput{nativeKey};
             case Action::Consume:
                 return std::nullopt;
             case Action::PressJump:
-                initialKey_ = physical;
-                return physical;
+                initialKey_ = nativeKey;
+                return RoutedInput{*initialKey_};
+            case Action::ExtendJump:
+                return RoutedInput{*initialKey_, true};
             case Action::ReleaseJump:
-                return std::exchange(initialKey_, std::nullopt);
+                return RoutedInput{*std::exchange(initialKey_, std::nullopt)};
         }
         return std::nullopt;
     }

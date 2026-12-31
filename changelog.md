@@ -1,13 +1,19 @@
 # Changelog
 
+## v1.1.2
+
+- Return to the keyboard event path after an access violation in the experimental 1.1.1 action hook. Version 1.1.1 was kept local.
+- Keep the first press and last release on the native keyboard path. Queue additional physical presses without adding any releases between them.
+- Use general jump bindings throughout the mod description and documentation.
+
 ## v1.1.0
 
 - Renamed the mod to **Jump Hold** and added a wave icon.
-- Read **Jump P1** and **Jump P2** keyboard bindings directly from Geometry Dash, including level overrides.
-- Extended continuous holds to three or more overlapping jump keys.
-- Routed the first press and matching final release through the game's keyboard dispatcher so the game can track the hold under its original key.
-- Added **Enable Jump Hold** in Geode settings. Toggling it during a hold takes effect on the next hold.
+- Detect the current **Jump P1** and **Jump P2** keyboard bindings, including level overrides.
+- Support three or more overlapping jump keys.
+- Use the native keyboard dispatcher so Geometry Dash can track presses and releases.
+- Added **Enable Jump Hold** in Geode settings. A change during a hold takes effect on the next hold.
 
 ## v1.0.0
 
-- Combined overlapping **B** and **N** presses into one jump in single-player levels.
+- Combined a fixed pair of overlapping jump keys into one continuous hold in single-player levels.

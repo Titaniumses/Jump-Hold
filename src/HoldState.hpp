@@ -7,7 +7,7 @@ namespace hold_jump {
 
 using Key = int;
 enum class Edge { Press, Repeat, Release };
-enum class Action { PassThrough, Consume, PressJump, ReleaseJump };
+enum class Action { PassThrough, Consume, PressJump, ExtendJump, ReleaseJump };
 
 class HoldState final {
 public:
@@ -37,7 +37,7 @@ public:
 
         const bool wasActive = active();
         held_.push_back({key, Owner::Captured});
-        return wasActive ? Action::Consume : Action::PressJump;
+        return wasActive ? Action::ExtendJump : Action::PressJump;
     }
 
     [[nodiscard]] bool tracks(Key key) const noexcept {
