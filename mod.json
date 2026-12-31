@@ -1,0 +1,26 @@
+{
+  "geode": "6.2.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "id": "codex.bn-jump-hold",
+  "name": "Jump Hold",
+  "version": "v1.1.0",
+  "developer": "Titaniumses",
+  "description": "Keep jumping while any overlapping jump key is held.",
+  "tags": [
+    "gameplay",
+    "enhancement"
+  ],
+  "links": {
+    "source": "https://github.com/Titaniumses/Jump-Hold"
+  },
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "name": "Enable Jump Hold",
+      "description": "Use the jump keys from GD Settings > Keys. Keep holding until the last key is released. Changes apply immediately after saving.",
+      "default": true
+    }
+  }
+}
