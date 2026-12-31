@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.4
+
+- Fix a crash when Geometry Dash exits with a jump hold still tracked. Jump Hold identifies each level without retaining it during shutdown.
+
 ## v1.1.3
 
 - Shortened the wave arrow's tail so it clears the left edge of the icon.

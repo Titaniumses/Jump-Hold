@@ -5,14 +5,28 @@
 #include <Geode/binding/LevelSettingsObject.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/cocos/text_input_node/CCIMEDispatcher.h>
+#include <Geode/modify/PlayLayer.hpp>
 #include <Geode/utils/Keyboard.hpp>
 
+#include <cstdint>
 #include <optional>
 
 namespace {
 
 using namespace geode::prelude;
 using hold_jump::Edge;
+
+class $modify(JumpHoldPlayLayer, PlayLayer) {
+    struct Fields {
+        static inline std::uint64_t nextSession = 0;
+        const std::uint64_t inputSession = ++nextSession;
+    };
+
+public:
+    static std::uint64_t getInputSession(PlayLayer* layer) {
+        return layer ? static_cast<JumpHoldPlayLayer*>(layer)->m_fields->inputSession : 0;
+    }
+};
 
 Edge getEdge(KeyboardInputData::Action action) {
     switch (action) {
@@ -56,9 +70,10 @@ class JumpHold final {
 public:
     bool onKey(enumKeyCodes original, KeyboardInputData& input) {
         auto* level = PlayLayer::get();
-        if (m_layer && (!level || m_layer->lock().data() != level)) {
+        const auto session = JumpHoldPlayLayer::getInputSession(level);
+        if (m_inputSession && m_inputSession != session) {
             m_router.cancel();
-            m_layer.reset();
+            m_inputSession = 0;
             m_jumpAction.reset();
         }
 
@@ -84,10 +99,10 @@ public:
             return ListenerResult::Stop;
         }
         if (m_router.active()) {
-            m_layer.emplace(level);
+            m_inputSession = session;
             m_jumpAction = binding;
         } else {
-            m_layer.reset();
+            m_inputSession = 0;
             m_jumpAction.reset();
         }
 
@@ -98,7 +113,8 @@ public:
 
 private:
     hold_jump::JumpRouter m_router;
-    std::optional<WeakRef<PlayLayer>> m_layer;
+    // Keep an identity without retaining the scene through DLL shutdown.
+    std::uint64_t m_inputSession = 0;
     std::optional<GJActionID> m_jumpAction;
 };
 
@@ -111,5 +127,6 @@ $execute {
             return jumpHold.onKey(original, input);
         }
     );
-    geode::log::info("Jump Hold 1.1.2 ready. Enabled: {}", geode::Mod::get()->getSettingValue<bool>("enabled"));
+    geode::log::info("Jump Hold {} ready. Enabled: {}",
+        geode::Mod::get()->getVersion().toVString(), geode::Mod::get()->getSettingValue<bool>("enabled"));
 }

@@ -6,7 +6,7 @@
 
 Switch between jump keys without dropping a hold in Geometry Dash. The first key starts the jump. The last key you let go of ends it.
 
-[**v1.1.3**](https://github.com/Titaniumses/Jump-Hold/releases/tag/v1.1.3) · Windows x64 · Geometry Dash 2.2091 · Geode 6.2.0
+[**v1.1.4**](https://github.com/Titaniumses/Jump-Hold/releases/tag/v1.1.4) · Windows x64 · Geometry Dash 2.2091 · Geode 6.2.0
 
 ## Try it on a wave
 
