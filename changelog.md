@@ -2,7 +2,7 @@
 
 ## v1.1.3
 
-- Simplified the Jump Hold icon and centered the wave arrow with space around both ends.
+- Shortened the wave arrow's tail so it clears the left edge of the icon.
 - Expanded the README comparison to explain how overlapping presses affect wave control and the CPS counter.
 
 ## v1.1.2
