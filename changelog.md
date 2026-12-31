@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.3
+
+- Simplified the Jump Hold icon and centered the wave arrow with space around both ends.
+- Expanded the README comparison to explain how overlapping presses affect wave control and the CPS counter.
+
 ## v1.1.2
 
 - Return to the keyboard event path after an access violation in the experimental 1.1.1 action hook. Version 1.1.1 was kept local.

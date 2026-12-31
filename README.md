@@ -6,7 +6,7 @@
 
 Switch between jump keys without dropping a hold in Geometry Dash. The first key starts the jump. The last key you let go of ends it.
 
-[**v1.1.2**](https://github.com/Titaniumses/Jump-Hold/releases/tag/v1.1.2) · Windows x64 · Geometry Dash 2.2091 · Geode 6.2.0
+[**v1.1.3**](https://github.com/Titaniumses/Jump-Hold/releases/tag/v1.1.3) · Windows x64 · Geometry Dash 2.2091 · Geode 6.2.0
 
 ## Try it on a wave
 
@@ -22,6 +22,8 @@ Both recordings use the same sequence of rapid, overlapping presses on two keys 
 | <img src="docs/jump-hold-enabled.gif" width="400" alt="With Jump Hold enabled, the wave stays up through alternating presses while the CPS counter updates."> | <img src="docs/jump-hold-disabled.gif" width="400" alt="With Jump Hold disabled, the wave dips during alternating presses even as the CPS counter updates."> |
 
 With Jump Hold enabled, the wave keeps climbing through the handoff and Mega Hack's CPS indicator stays green while at least one jump key is held. The next physical press still counts. With Jump Hold disabled, releasing one key can interrupt the climb while the other key is still down. Those interruptions show up as dips in the trail.
+
+Fewer unintended dips make rapid alternation easier to steer. You can decide when to descend by releasing both keys. In the author's playtesting, Mega Hack showed about **1–2 more CPS on average** with Jump Hold enabled. The difference depends on how often your presses overlap.
 
 On a magnetic keyboard with Rapid Trigger set as low as **0.1 mm**, small movements can register a press or release, so the order of the two inputs matters. If all your jump keys come up, even briefly, the hold ends. Jump Hold adds no delay or grace period. Releasing all jump keys before pressing again still gives you a separate click.
 
